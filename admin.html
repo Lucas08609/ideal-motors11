@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área do vendedor</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Saira+Condensed:ital,wght@0,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="/app.js"></script></head>
+<body class="bg-neutral-50 font-sans text-carvao"><main class="max-w-4xl mx-auto p-4"><h1 class="font-titulo font-bold text-3xl">Área do vendedor</h1>
+<form id="login" class="grid gap-2 max-w-xs my-4"><input name="usuario" placeholder="Usuário" class="border p-2"><input name="senha" type="password" placeholder="Senha" class="border p-2"><button class="bg-carvao text-white p-2">Entrar</button></form>
+<div id="painel" hidden><h2 class="font-bold text-xl mt-4">Pedidos de clientes</h2><div id="leads"></div><h2 class="font-bold text-xl mt-6">Cadastrar moto</h2><form id="nova" class="grid gap-2 sm:grid-cols-3"></form><h2 class="font-bold text-xl mt-6">Estoque (<span id="n"></span>)</h2><div class="border-2 border-dashed p-3 my-2"><label class="font-semibold">Enviar várias fotos (nome do arquivo = número da moto): <input type="file" accept="image/*" multiple onchange="lote(this)"></label><p id="aviso"></p></div><div id="estoque"></div></div></main><script>
+$('#nova').innerHTML = ['marca','modelo','ano','km','cambio','combustivel','cor','preco','destaques'].map(c => `<input name="${c}" placeholder="${c === 'destaques' ? 'destaques (separe com ;)' : c}" ${['km','destaques'].includes(c) ? '' : 'required'} class="border p-2">`).join('') + '<button class="bg-ideal text-white p-2">Cadastrar moto</button>'
+async function carregar() {
+  const [leads, motos] = await Promise.all([api('leads'), api('veiculos')])
+  $('#login').hidden = true; $('#painel').hidden = false; $('#n').textContent = motos.length
+  $('#leads').innerHTML = leads.map(l => { const t = l.telefone.replace(/\D/g, ''); return `<div class="border-b py-2"><b>${esc(l.nome)}</b> (${l.status}): ${l.veiculos.map(v => esc(v.modelo + ' ' + v.ano)).join(', ')}<br>${esc(l.mensagem)}<br><a class="underline text-green-700" target="_blank" href="https://wa.me/${t.length > 11 ? t : '55' + t}" onclick="status(${l.id},'RESPONDIDO')">Responder no WhatsApp</a> <button class="underline ml-3" onclick="status(${l.id},'FECHADO')">Fechar pedido</button></div>` }).join('') || '<p>Nenhum pedido ainda.</p>'
+  $('#estoque').innerHTML = motos.map(v => `<div class="border-b py-2 flex flex-wrap gap-3"><span class="mr-auto"><b>Nº ${v.id}</b> ${esc(v.modelo)} ${v.ano}, ${esc(v.cor)}, ${brl(v.preco)}${v.foto ? '' : ' (sem foto)'}</span><label>Foto: <input type="file" accept="image/*" onchange="enviar(${v.id},this.files[0])"></label><button class="text-ideal underline" onclick="tirar(${v.id})">Remover</button></div>`).join('')
+}
+const status = (id, s) => api('leads/' + id, { method: 'PATCH', body: JSON.stringify({ status: s }) }).then(carregar)
+const tirar = id => confirm('Remover esta moto do site?') && api('veiculos/' + id, { method: 'DELETE' }).then(carregar)
+async function reduzir(arquivo) {
+  const img = await createImageBitmap(arquivo), k = Math.min(1, 1600 / Math.max(img.width, img.height))
+  const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+  return c.toDataURL('image/jpeg', .85)
+}
+const subir = async (id, arquivo) => api(`veiculos/${id}/foto`, { method: 'PUT', body: JSON.stringify({ imagem: await reduzir(arquivo) }) })
+async function lote(campo) {
+  const arquivos = [...campo.files], falhas = []
+  for (const [i, a] of arquivos.entries()) {
+    $('#aviso').textContent = `Enviando ${i + 1} de ${arquivos.length}...`
+    try { const id = parseInt(a.name, 10); if (!id) throw 0; await subir(id, a) } catch { falhas.push(a.name) }
+  }
+  await carregar()
+  $('#aviso').textContent = `${arquivos.length - falhas.length} fotos enviadas.` + (falhas.length ? ' Não enviadas: ' + falhas.join(', ') : '')
+  campo.value = ''
+}
+function enviar(id, arquivo) {
+  subir(id, arquivo).then(carregar).catch(e => alert(e.message))
+}
+$('#login').onsubmit = async e => { e.preventDefault(); try { sessionStorage.token = (await api('auth/login', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) })).token; carregar() } catch (err) { alert(err.message) } }
+$('#nova').onsubmit = async e => { e.preventDefault(); await api('veiculos', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) }).then(() => { e.target.reset(); carregar() }).catch(x => alert(x.message)) }
+if (sessionStorage.token) carregar().catch(() => {})</script></body></html>

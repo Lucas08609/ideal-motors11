@@ -1,0 +1,2 @@
+{"name":"ideal-motors","version":"1.0.0","scripts":{"setup":"prisma db push && node prisma/seed.js","start":"node src/server.js"},
+"dependencies":{"@prisma/client":"5.22.0","dotenv":"16.4.5","express":"4.21.2","express-rate-limit":"7.4.1","jsonwebtoken":"9.0.2"},"devDependencies":{"prisma":"5.22.0"} }

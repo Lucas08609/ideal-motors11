@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detalhes da moto | Ideal Motors</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Saira+Condensed:ital,wght@0,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="/app.js"></script></head>
+<body class="bg-neutral-50 font-sans text-carvao"><div id="topo"></div><main id="moto" class="max-w-5xl mx-auto p-4 grid gap-6 md:grid-cols-2"></main><script>
+api('veiculos/' + new URLSearchParams(location.search).get('id')).then(async v => {
+  const nome = `${v.marca} ${v.modelo} ${v.ano}`
+  const link = await zap(`Olá! Tenho interesse na ${nome}, ${v.cor}, anunciada por ${brl(v.preco)} no site.`)
+  $('#moto').innerHTML = `<div>${foto(v)}</div><div><h1 class="font-titulo italic font-extrabold text-4xl">${esc(nome)}</h1><p class="font-titulo font-bold text-4xl text-ideal">${brl(v.preco)}</p>
+  <dl class="grid grid-cols-2 gap-1 my-4"><dt>Quilometragem</dt><dd>${km(v)}</dd><dt>Câmbio</dt><dd>${esc(v.cambio)}</dd><dt>Combustível</dt><dd>${esc(v.combustivel)}</dd><dt>Cor</dt><dd>${esc(v.cor)}</dd></dl>
+  <ul class="list-disc pl-5">${v.destaques.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+  <a href="${link}" target="_blank" class="block text-center bg-green-700 text-white p-3 mt-5 font-semibold">Conversar no WhatsApp</a><button onclick="adicionar(${v.id})" class="w-full border-2 border-carvao p-3 mt-2 font-semibold">Adicionar à proposta</button></div>`
+}).catch(e => $('#moto').textContent = e.message)</script></body></html>

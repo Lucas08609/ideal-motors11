@@ -1,0 +1,3 @@
+0000000000000000000000000000000000000000 0871536adf8a1e6686b85c27370dbaca7da4336e Lucas08609 <lucasf.vieira086@gmail.com> 1798484327 -0300	update by push
+0871536adf8a1e6686b85c27370dbaca7da4336e 3f68c456fb5a136d981886e3fe91db2a8a00143f Lucas08609 <lucasf.vieira086@gmail.com> 1798486294 -0300	fetch --progress --prune --recurse-submodules=on-demand -- origin: fast-forward
+3f68c456fb5a136d981886e3fe91db2a8a00143f 24863c7e67295bd715c93cded4ac986f90483059 Lucas08609 <lucasf.vieira086@gmail.com> 1798488266 -0300	fetch --progress --prune --recurse-submodules=on-demand -- origin: fast-forward

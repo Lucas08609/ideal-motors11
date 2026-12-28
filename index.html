@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ideal Motors | Motos em Astolfo Dutra, MG</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Saira+Condensed:ital,wght@0,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="/app.js"></script></head>
+<body class="bg-neutral-50 font-sans text-carvao"><div id="topo"></div>
+<section class="bg-carvao text-white border-b-8 border-ideal"><div class="max-w-6xl mx-auto px-4 py-12"><h1 class="font-titulo italic font-extrabold text-5xl md:text-7xl">Sua próxima moto está aqui</h1><p class="mt-3 text-lg">Compra, venda, troca e financiamento. Entregamos para toda a região.</p><a href="#estoque" class="inline-block mt-6 bg-ideal px-6 py-3 font-semibold">Ver estoque</a></div></section>
+<main id="estoque" class="max-w-6xl mx-auto p-4"><h2 class="font-titulo font-bold text-3xl my-3">Estoque</h2>
+<form id="filtros" class="grid gap-2 sm:grid-cols-5"><input name="busca" placeholder="Buscar modelo ou cor" class="border p-2"><select name="marca" class="border p-2"><option value="">Todas as marcas</option><option>Honda</option><option>Yamaha</option><option>CFMOTO</option></select><input name="ano" type="number" placeholder="Ano a partir de" class="border p-2"><input name="max" type="number" placeholder="Preço máximo" class="border p-2"><select name="ordem" class="border p-2"><option value="">Por modelo</option><option value="menor">Menor preço</option><option value="novo">Mais novas</option></select></form>
+<p id="total" class="my-3"></p><div id="lista" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div></main><script>
+let motos = []
+function filtrar() {
+  const f = Object.fromEntries(new FormData($('#filtros')))
+  const r = motos.filter(v => (!f.marca || v.marca === f.marca) && (!f.ano || v.ano >= +f.ano) && (!f.max || v.preco <= +f.max) && `${v.modelo} ${v.cor}`.toLowerCase().includes(f.busca.toLowerCase()))
+  if (f.ordem) r.sort((a, b) => f.ordem === 'menor' ? a.preco - b.preco : b.ano - a.ano)
+  $('#total').textContent = r.length ? r.length + ' motos' : 'Nenhuma moto com esses filtros. Aumente o preço ou limpe a busca.'
+  $('#lista').innerHTML = r.map(v => `<a href="/moto.html?id=${v.id}" class="bg-white border hover:border-ideal">${foto(v)}<div class="p-3"><h3 class="font-titulo font-bold text-2xl">${esc(v.marca)} ${esc(v.modelo)}</h3><p>${v.ano}, ${km(v)}, ${esc(v.cor)}</p><p class="font-titulo font-bold text-3xl text-ideal">${brl(v.preco)}</p></div></a>`).join('')
+}
+$('#filtros').oninput = filtrar; $('#filtros').onsubmit = e => e.preventDefault()
+api('veiculos').then(d => { motos = d; filtrar() })</script></body></html>
